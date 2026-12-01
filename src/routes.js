@@ -984,6 +984,11 @@ function createRoutes(ctx) {
   app.post(
     '/api/runtimes/:version/install',
     wrap(async (req, res) => {
+      if (!runtimes.supported) {
+        return res.status(400).json({
+          error: `Unduhan runtime tidak tersedia untuk arsitektur ${runtimes.hostArch}. Gunakan Linux x64 atau ARM64 (64-bit).`,
+        });
+      }
       res.json({ started: true });
       runtimes
         .ensureVersion(req.params.version)
@@ -1150,6 +1155,8 @@ function createRoutes(ctx) {
     return {
       platform: `${os.type()} ${os.release()}`,
       arch: os.arch(),
+      runtime_arch: runtimes.distTag || null,
+      runtime_supported: runtimes.supported,
       hostname: os.hostname(),
       node: process.version,
       panel_uptime: process.uptime(),

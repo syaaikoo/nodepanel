@@ -20,6 +20,15 @@ if [ "$NODE_MAJOR" -lt 20 ]; then
 fi
 ok "Node.js $(node -v)"
 
+# --- Arsitektur host (unduhan runtime Node.js & cloudflared) ---
+HOST_ARCH="$(uname -m)"
+case "$HOST_ARCH" in
+  x86_64|amd64) ok "Arsitektur: Linux x64" ;;
+  aarch64|arm64) ok "Arsitektur: Linux ARM64" ;;
+  armv7l|armv6l|arm) warn "ARM 32-bit tidak didukung untuk unduhan runtime. Gunakan OS 64-bit (ARM64)." ;;
+  *) warn "Arsitektur $HOST_ARCH belum didukung untuk unduhan runtime (butuh x64/ARM64 64-bit)." ;;
+esac
+
 # --- Variabel lingkungan (bisa ditimpa dari shell) ---
 export PANEL_PORT="${PANEL_PORT:-7000}"
 export DATA_DIR="${DATA_DIR:-$PWD/data}"

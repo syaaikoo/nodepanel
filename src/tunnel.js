@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { spawn, execFileSync } = require('node:child_process');
 const { ensureDir } = require('./util');
+const { cloudflaredAsset, unsupportedMessage } = require('./platform');
 
 function createTunnel({ dataDir, port, broadcast, audit, getSetting, setSetting }) {
   const binDir = ensureDir(path.join(dataDir, 'bin'));
@@ -42,7 +43,9 @@ function createTunnel({ dataDir, port, broadcast, audit, getSetting, setSetting 
     const sys = systemBinary();
     if (sys) return sys;
     update({ status: 'downloading', error: '' });
-    const url = 'https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64';
+    const asset = cloudflaredAsset(process.arch);
+    if (!asset) throw new Error(`Cloudflare Tunnel: ${unsupportedMessage(process.arch)}`);
+    const url = `https://github.com/cloudflare/cloudflared/releases/latest/download/${asset}`;
     const res = await fetch(url);
     if (!res.ok) throw new Error(`Unduhan cloudflared gagal (${res.status})`);
     const tmp = `${binFile}.part`;

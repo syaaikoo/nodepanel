@@ -92,6 +92,7 @@ export async function mount(root) {
             <div class="ch"><h2>Host panel</h2>${icon('servers')}</div>
             <div class="kvline"><span>Hostname</span><b class="mono">${esc(system?.hostname || '—')}</b></div>
             <div class="kvline"><span>Platform</span><b>${esc(system?.platform || '—')} · ${esc(system?.arch || '—')}</b></div>
+            <div class="kvline"><span>Arsitektur runtime</span><b class="mono">${esc(system?.runtime_arch || 'tidak didukung')}</b></div>
             <div class="kvline"><span>Node.js panel</span><b class="mono">${esc(system?.node || '')}</b></div>
             <div class="kvline"><span>Uptime panel</span><b>${fmtUptime((system?.panel_uptime || 0) * 1000)}</b></div>
             <div class="kvline"><span>RAM host</span><b>${fmtBytes(system?.memory?.total || 0)}</b></div>
@@ -106,12 +107,13 @@ export async function mount(root) {
               const inst = installed.find((x) => String(x).startsWith(`${v}.`));
               return `<div class="row between" style="padding:10px 12px;border:1px solid #B9B28A;border-radius:10px;background:#F8F3D9">
                 <div><b class="small">Node.js ${v} LTS</b><div class="tiny muted mono">${inst ? esc(inst) : 'belum terpasang'}</div></div>
-                ${inst ? '<span class="tag on">Siap</span>' : `<button class="btn bs" data-install="${v}">${icon('download')} Unduh</button>`}
+                ${inst ? '<span class="tag on">Siap</span>' : system?.runtime_supported === false ? '<span class="tag off">Tidak didukung</span>' : `<button class="btn bs" data-install="${v}">${icon('download')} Unduh</button>`}
               </div>`;
             })
             .join('')}
         </div>
         <p class="tiny muted" style="margin:12px 0 0">Runtime resmi dari nodejs.org, diverifikasi dengan SHA-256, disimpan di folder data panel.</p>
+        ${system?.runtime_supported === false ? `<p class="tiny" style="margin:8px 0 0;color:#8A3B2E">Arsitektur ${esc(system?.arch || '')} belum didukung untuk unduhan otomatis. Gunakan Linux x64 atau ARM64 (64-bit).</p>` : ''}
       </section>
       <section class="card">
         <div class="ch"><h2>Pemeliharaan</h2><span class="tiny muted">Hati-hati</span></div>

@@ -91,18 +91,21 @@ export async function mount(root) {
               return `<tr>
                 <td><div class="namecell">${icon('hexagon')}<b style="font-weight:600">Node.js ${v} LTS</b></div></td>
                 <td>${inst ? '<span class="tag on">Siap</span>' : '<span class="tag off">Belum</span>'}</td>
-                <td class="muted">linux-x64</td>
+                <td class="muted">${esc(system?.runtime_arch || 'linux-x64')}</td>
                 <td class="mono muted">${inst ? esc(inst) : '—'}</td>
                 <td class="right-align">${
                   inst
                     ? `<button class="btn bs" disabled>Terpasang</button>`
-                    : `<button class="btn bs dk" data-install="${v}">${icon('download')} Unduh</button>`
+                    : system?.runtime_supported === false
+                      ? '<span class="tag off">Tidak didukung</span>'
+                      : `<button class="btn bs dk" data-install="${v}">${icon('download')} Unduh</button>`
                 }</td>
               </tr>`;
             })
             .join('')}</tbody>
         </table></div>
         <p class="tiny muted" style="margin:12px 0 0">Runtime diunduh dari nodejs.org, diekstrak ke folder data, dan diverifikasi SHA-256 sebelum dipakai.</p>
+        ${system?.runtime_supported === false ? `<p class="tiny" style="margin:8px 0 0;color:#8A3B2E">Arsitektur ${esc(system?.arch || '')} belum didukung untuk unduhan otomatis. Gunakan Linux x64 atau ARM64 (64-bit).</p>` : ''}
       </section>`;
     bind();
   }
